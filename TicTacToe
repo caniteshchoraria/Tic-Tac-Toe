@@ -1,0 +1,104 @@
+const readline = require("readline");
+
+const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+});
+
+let board = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+let currentPlayer = "X";
+
+function printBoard() {
+    console.log("\n");
+    console.log(` ${board[0]} | ${board[1]} | ${board[2]} `);
+    console.log("---+---+---");
+    console.log(` ${board[3]} | ${board[4]} | ${board[5]} `);
+    console.log("---+---+---");
+    console.log(` ${board[6]} | ${board[7]} | ${board[8]} `);
+    console.log("\n");
+}
+
+function checkWinner() {
+    const winningCombinations = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6]
+    ];
+
+    for (let combo of winningCombinations) {
+        const [a, b, c] = combo;
+
+        if (
+            board[a] === board[b] &&
+            board[b] === board[c]
+        ) {
+            return board[a];
+        }
+    }
+
+    return null;
+}
+
+function checkDraw() {
+    return board.every(cell => cell === "X" || cell === "O");
+}
+
+function makeMove() {
+    printBoard();
+
+    rl.question(`Player ${currentPlayer}, choose a position (1-9): `, (input) => {
+        const pos = parseInt(input);
+
+        if (
+            isNaN(pos) ||
+            pos < 1 ||
+            pos > 9 ||
+            board[pos - 1] === "X" ||
+            board[pos - 1] === "O"
+        ) {
+            console.log("Invalid move. Try again.");
+            makeMove();
+            return;
+        }
+
+        board[pos - 1] = currentPlayer;
+
+        const winner = checkWinner();
+
+        if (winner) {
+            printBoard();
+            console.log(`🎉 Player ${winner} wins!`);
+            rl.close();
+            return;
+        }
+
+        if (checkDraw()) {
+            printBoard();
+            console.log("🤝 It's a draw!");
+            rl.close();
+            return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        makeMove();
+    });
+}
+
+console.log("================================");
+console.log("       TIC-TAC-TOE");
+console.log("================================");
+console.log("Positions:");
+console.log(`
+ 1 | 2 | 3
+---+---+---
+ 4 | 5 | 6
+---+---+---
+ 7 | 8 | 9
+`);
+
+makeMove();
